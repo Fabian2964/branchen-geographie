@@ -1,0 +1,12 @@
+name: Quellen erreichbar
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL -m 60 -A "branchen-atlas/1.0" -o /dev/null -w "BA %{http_code} %{size_download}\n" "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202603/iiia6/beschaeftigung-reg-bst-reg/bst-reg-05315-0-202603-xlsx.xlsx?__blob=publicationFile" || true
+          curl -sL -m 60 -A "branchen-atlas/1.0" -o /dev/null -w "Regionalstatistik %{http_code} %{size_download}\n" "https://www.regionalstatistik.de/genesis/online?operation=statistic&code=52111" || true
