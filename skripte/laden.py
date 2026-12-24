@@ -74,6 +74,49 @@ def lies(inhalt, ags):
     return {"jetzt": daten, "vorjahr": vorjahr, "maerz": reihe}
 
 
+DE_ADRESSE = ("https://statistik.arbeitsagentur.de/Statistikdaten/Detail/Aktuell/iiia6/"
+              "beschaeftigung-sozbe-wz2008-zeitreihe/wz2008-zeitreihe-d-0-xlsx.xlsx?__blob=publicationFile")
+DE_ZIEL = ORDNER / "daten" / "deutschland.json"
+# Wirtschaftsabteilungen (WZ 2008) je Branche, passend zu den Zeilen im Regionalreport
+ABTEILUNGEN = {
+    "A": [1, 2, 3], "BDE": [5, 6, 7, 8, 9, 35, 36, 37, 38, 39], "C": range(10, 34),
+    "C1": [10, 11, 12, 13, 14, 15, 18, 21, 31], "C2": [24, 25, 26, 27, 28, 29, 30, 32, 33],
+    "C3": [16, 17, 19, 20, 22, 23], "F": [41, 42, 43], "G": [45, 46, 47], "H": range(49, 54), "I": [55, 56],
+    "J": range(58, 64), "K": [64, 65, 66], "LM": range(68, 76), "N": range(77, 83), "OU": [84, 99], "P": [85],
+    "Q1": [86], "Q2": [87, 88], "RST": range(90, 99),
+}
+
+
+def lies_deutschland(inhalt, quartal):
+    """Amtliche Bundeswerte zum selben Stichtag und Zeitreihe jeweils Ende März."""
+    blatt = openpyxl.load_workbook(io.BytesIO(inhalt), read_only=True, data_only=True)["1"]
+    kopf, reihe, monat = None, {}, {"03": "März", "06": "Juni", "09": "September", "12": "Dezember"}
+    jahr = None
+    for r in blatt.iter_rows(values_only=True):
+        r = list(r)
+        if any(str(z or "").startswith("99 ") for z in r):
+            kopf = {int(str(z)[:2]): i for i, z in enumerate(r) if str(z or "")[:2].isdigit() and str(z)[2:3] == " "}
+        if kopf and len(r) > 2:
+            if str(r[0] or "").strip().isdigit():
+                jahr = str(r[0]).strip()
+            name = str(r[1] or "").strip()
+            if jahr and name in monat.values() and isinstance(r[2], (int, float)):
+                reihe[jahr, name] = r
+    def werte(j):
+        r = reihe[j, monat[quartal[4:]]]
+        aus = {k: sum(int(r[kopf[a]]) for a in ab if a in kopf) for k, ab in ABTEILUNGEN.items()}
+        return {"S": int(r[2]), **aus}
+    j = int(quartal[:4])
+    jetzt = werte(str(j))
+    fehlen = {a for ab in ABTEILUNGEN.values() for a in ab} - set(kopf)
+    ohne = jetzt["S"] - sum(v for k, v in jetzt.items() if k not in {"S", "C1", "C2", "C3"})
+    if not 0 <= ohne < 10000:
+        raise Aufbau(f"Deutschland: Summe der Branchen passt nicht ({ohne}, fehlend {sorted(fehlen)})")
+    return {"quartal": quartal, "jetzt": jetzt, "vorjahr": werte(str(j - 1)),
+            "maerz": {a: int(r[2]) for (a, m), r in reihe.items() if m == "März" and int(a) >= 2016},
+            "auto": {a: int(r[kopf[29]]) for (a, m), r in reihe.items() if m == "März" and int(a) >= 2016}}
+
+
 def hole(url, versuche=4):
     for v in range(versuche):
         try:
@@ -102,7 +145,8 @@ def main():
     p.add_argument("--quartal", help="z. B. 202603, sonst das jüngste veröffentlichte")
     a = p.parse_args()
     alle = [z["ags"] for z in csv.DictReader(KREISE.open(encoding="utf-8"), delimiter=";")]
-    ziele = a.nur.split(",") if a.nur else alle
+    # Gemischte Reihenfolge, damit auch ein halber Lauf Kreise aus allen Ländern enthält.
+    ziele = a.nur.split(",") if a.nur else sorted(alle, key=lambda s: s[::-1])
     bestand = json.loads(ZIEL.read_text(encoding="utf-8")) if ZIEL.exists() else {}
 
     q, erster = a.quartal, None
@@ -114,6 +158,12 @@ def main():
                 break
         else:
             sys.exit("Kein Quartal gefunden")
+    if not a.nur:
+        inhalt = hole(DE_ADRESSE)
+        if not inhalt:
+            sys.exit("Bundeswerte nicht gefunden")
+        DE_ZIEL.write_text(json.dumps(lies_deutschland(inhalt, q), ensure_ascii=False, indent=1), encoding="utf-8")
+        time.sleep(PAUSE)
     if bestand.get("quartal") != q:
         bestand = {"quartal": q, "abgerufen": None, "kreise": {}}
     print("Quartal", q, flush=True)
