@@ -1,9 +1,9 @@
 :root{color-scheme:light dark;--bg:#f2f2f7;--karte:#fff;--text:#000;--grau:#636366;--linie:#d1d1d6;--blau:#0066cc;--rot:#c5221f;--feld:#e5e5ea;--aktiv:#fff;--neutral:#8e8e93;--rand:#fff;--zwei:#c2540a;
 --s0:#dbe9f8;--s1:#aacdf0;--s2:#6fa9e2;--s3:#2f7dcb;--s4:#0a4a8f;--leer:#d9d9de;
---metall:#1f66c1;--industrie:#7db7f0;--geheim:#0b2f5e;--handel:#f2a600;--gesund:#d6336c;--buero:#7a5be0;--staat:#12936a;--land:#b07b4f}
+--metall:#1d87f5;--industrie:#002f67;--geheim:#a6c8f7;--handel:#fcba0d;--gesund:#fb7893;--buero:#8233b0;--staat:#1c744e;--land:#672900}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--karte:#1c1c1e;--text:#fff;--grau:#aeaeb2;--linie:#38383a;--blau:#409cff;--rot:#ff6961;--feld:#2c2c2e;--aktiv:#636366;--neutral:#8e8e93;--rand:#1c1c1e;--zwei:#ff9f4a;
 --s0:#1f3550;--s1:#275284;--s2:#3274bd;--s3:#5ea2ea;--s4:#b5d7fb;--leer:#48484a;
---metall:#3b86e8;--industrie:#1f4e86;--geheim:#b5d7fb;--handel:#e0a21c;--gesund:#ec5f8f;--buero:#9c86f2;--staat:#27b083;--land:#a8805c}}
+--metall:#3a8ffa;--industrie:#284f6c;--geheim:#aac6fc;--handel:#ffb81e;--gesund:#f56d91;--buero:#9042b6;--staat:#71ffc5;--land:#9b521f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 main{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
@@ -42,7 +42,7 @@ form{margin:20px 0 16px}
 .treffer [aria-selected=true]{outline:2px solid var(--blau);outline-offset:-2px}
 
 .spalten{display:grid;gap:0 16px;grid-template-columns:minmax(0,1fr);align-items:start}
-@media (min-width:860px){.spalten{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.kartenteil{position:sticky;top:12px}}
+@media (min-width:860px){.spalten{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto 1fr}.kartenteil{grid-area:1/1/span 2;position:sticky;top:12px}}
 
 /* Karte */
 .segment{display:flex;background:var(--feld);border-radius:12px;padding:3px;margin-bottom:8px}
@@ -137,7 +137,6 @@ figure{margin:0}
 #quiz-wahl .richtig{background:var(--staat);color:#fff}
 #quiz-wahl .falsch{text-decoration:line-through}
 @media (prefers-color-scheme:dark){#quiz-wahl .richtig{color:#000}}
-@media (prefers-color-scheme:light){#quiz-wahl .richtig{background:#0b7350}}
 #quiz-antwort{font-weight:600;margin-top:8px}
 
 summary{min-height:44px;padding:11px 16px;cursor:pointer;color:var(--blau)}

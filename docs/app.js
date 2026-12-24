@@ -11,7 +11,7 @@ const svg = (name, angaben, text = "") => {
   return e;
 };
 const ganz = n => Math.round(n).toLocaleString("de-DE");
-const pz = n => `${n.toLocaleString("de-DE", { minimumFractionDigits: n < 10 ? 1 : 0, maximumFractionDigits: n < 10 ? 1 : 0 })} %`;
+const pz = n => `${n.toLocaleString("de-DE", { minimumFractionDigits: n < 10 ? 1 : 0, maximumFractionDigits: n < 10 ? 1 : 0 })}\u00a0%`;
 const plus = (n, text) => `${n > 0 ? "+" : n < 0 ? "−" : "±"}${text}`;
 const knopf = (text, tun) => { const b = Object.assign(element("button", text), { type: "button" }); b.addEventListener("click", tun); return b; };
 
@@ -22,7 +22,7 @@ async function lade(datei) {
 }
 
 let daten, blaetter, kreise, de, karte, orte, gewaehlt = null, zweiter = null;
-let sicht = "g", branche = 0, gruppe = null, alleBranchen = false;
+let sicht = "g", branche = 0, gruppe = null, alleBranchen = false, alleVergleiche = false;
 const kreis = id => kreise.find(k => k.id === id);
 const info = i => BRANCHEN[blaetter[i]];
 const inOrt = k => k === de ? "in Deutschland" : `in ${k.name}`.replace(/^in (Landkreis|Kreis|Burgenlandkreis|Eifelkreis|Rhein-\S*[Kk]reis|\S+kreis)(?= |$)/, "im $1").replace(/^in Region /, "in der Region ").replace(/^in Städteregion/, "in der Städteregion").replace("in Regionalverband", "im Regionalverband");
@@ -40,6 +40,7 @@ const adresse = () => history.replaceState(null, "", gewaehlt ? `#${gewaehlt}${z
 function codeAufKarte(k) { return sicht === "g" ? k.g : k.t; }
 
 function faerbe() {
+  $("tipp").hidden = true;
   const eine = sicht === "b";
   $("karte-titel").textContent = eine ? info(branche).name : sicht === "g" ? "Die größte Branche je Kreis" : "Was jeden Kreis besonders macht";
   $("sicht-text").textContent = eine ? "Anteil an allen Jobs im Kreis" : sicht === "g"
@@ -62,7 +63,7 @@ function faerbe() {
   }
   if (eine) {
     $("skala").replaceChildren(...[0, 1, 2, 3, 4].map(i => {
-      const r = n => pz(n).replace(" %", "");
+      const r = n => pz(n).replace("\u00a0%", "");
       return element("li", i === 0 ? `unter ${r(grenzen[0])}` : i === 4 ? `ab ${r(grenzen[3])} %` : `ab ${r(grenzen[i - 1])}`, `s${i}`);
     }));
     $("spitze-titel").textContent = "Hier ist der Anteil am höchsten";
@@ -97,16 +98,22 @@ function zeichne() {
   feld.setAttribute("viewBox", `-8 -8 ${grenzen.masse[0] + 16} ${grenzen.masse[1] + 16}`);
   feld.replaceChildren(...karte.filter(x => x !== grenzen).map(x => svg("path", { d: x.d, "data-id": x.id })),
     svg("path", { d: grenzen.d, class: "grenzen" }), svg("path", { id: "umriss2", d: "" }), svg("path", { id: "umriss", d: "" }));
-  feld.addEventListener("click", e => e.target.dataset.id && kreis(e.target.dataset.id) && rolle(e.target.dataset.id));
-  feld.addEventListener("pointermove", e => {
-    const k = e.pointerType === "mouse" && kreis(e.target.dataset.id);
+  const zeigTipp = (e, k) => {
     tipp.hidden = !k;
     if (!k) return;
     tipp.replaceChildren(element("strong", k.name), tippText(k));
     const r = feld.parentElement.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     tipp.style.left = `${Math.max(0, Math.min(x + 14, r.width - tipp.offsetWidth))}px`;
     tipp.style.top = `${y > r.height - 90 ? y - tipp.offsetHeight - 12 : y + 16}px`;
+  };
+  feld.addEventListener("click", e => {
+    const k = kreis(e.target.dataset.id);
+    if (!k) return;
+    $("ort").value = k.name;
+    rolle(k.id);
+    zeigTipp(e, k);
   });
+  feld.addEventListener("pointermove", e => e.pointerType === "mouse" && zeigTipp(e, kreis(e.target.dataset.id)));
   feld.addEventListener("pointerleave", () => { tipp.hidden = true; });
 }
 
@@ -148,7 +155,7 @@ function zeigeZeit(k) {
   const linie = w => w.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
   const lot = svg("line", { class: "lot", y1: o, y2: H - u, x1: -9, x2: -9 });
   feld.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const ende = (w, n) => svg("text", { x: x(jahre.length - 1) + 7, y: n }, plus(w - 100, String(Math.abs(Math.round(w - 100)))) + " %");
+  const ende = (w, n) => svg("text", { x: x(jahre.length - 1) + 7, y: n }, plus(w - 100, String(Math.abs(Math.round(w - 100)))) + "\u00a0%");
   let ya = y(a.at(-1)) + 4, yb = y(b.at(-1)) + 4;
   if (Math.abs(ya - yb) < 15) { const m = (ya + yb) / 2, s = ya <= yb ? -1 : 1; ya = m + s * 8; yb = m - s * 8; }
   feld.replaceChildren(svg("line", { class: "null", x1: l, x2: W - r, y1: y(100), y2: y(100) }), lot,
@@ -217,16 +224,20 @@ function zeigeVergleich() {
   $("zwilling").querySelector("button")?.classList.add("textknopf");
   $("zwilling").hidden = !z || zweiter === z.kreis.id;
   if (!a || !b) return $("gegen").replaceChildren();
+  const unterschied = q => q.x === null || q.y === null ? -1 : Math.abs(q.x - q.y);
   const zeilen = blaetter.map((_, i) => ({ i, x: anteil(a, i), y: anteil(b, i) })).filter(q => q.x !== null || q.y !== null)
-    .sort((p, q) => Math.max(q.x ?? 0, q.y ?? 0) - Math.max(p.x ?? 0, p.y ?? 0));
+    .sort((p, q) => unterschied(q) - unterschied(p));
   const max = Math.max(...zeilen.map(q => Math.max(q.x ?? 0, q.y ?? 0)));
-  const groesster = zeilen.filter(q => q.x !== null && q.y !== null).sort((p, q) => Math.abs(q.x - q.y) - Math.abs(p.x - p.y))[0];
+  const groesster = unterschied(zeilen[0]) >= 0 ? zeilen[0] : null;
   const satz = groesster && element("p", `Der größte Unterschied: ${info(groesster.i).name} mit ${pz(groesster.x)} gegen ${pz(groesster.y)}.`);
   const seit = k => { const w = wandel(k.m.at(-1), k.m[0]); return `${ganz(k.s)} Jobs, ${plus(w, pz(Math.abs(w)))} seit 2016`; };
+  const mehr = knopf(alleVergleiche ? "Weniger zeigen" : "Alle Branchen vergleichen", () => { alleVergleiche = !alleVergleiche; zeigeVergleich(); $("gegen").querySelector(".textknopf").focus(); });
+  mehr.className = "textknopf";
+  mehr.setAttribute("aria-expanded", alleVergleiche);
   const wert = w => element("em", w === null ? "geheim" : pz(w));
-  $("gegen").replaceChildren(mit(element("p", "", "namen"), element("span", `${a.name}: ${seit(a)}`), element("span", `${b.name}: ${seit(b)}`)), satz,
-    mit(element("ul", "", "paare"), ...zeilen.map(q => mit(element("li"), element("span", info(q.i).name),
-      mit(element("div", "", "paar"), spur(q.x ?? 0, max), wert(q.x), spur(q.y ?? 0, max, "b"), wert(q.y))))));
+  $("gegen").replaceChildren(mit(element("p", "", "namen"), element("span", `${a.name}: ${seit(a)}`), element("span", `${b.name}: ${seit(b)}`)), satz ?? "",
+    mit(element("ul", "", "paare"), ...zeilen.slice(0, alleVergleiche ? 99 : 6).map(q => mit(element("li"), element("span", info(q.i).name),
+      mit(element("div", "", "paar"), spur(q.x ?? 0, max), wert(q.x), spur(q.y ?? 0, max, "b"), wert(q.y))))), mehr);
 }
 
 /* ---------- Teilen ---------- */

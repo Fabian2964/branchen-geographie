@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "python3 -m unittest tests/test_daten.py && node --test tests/rechnen.test.mjs",
+    "test:seite": "node --test tests/seite.test.mjs"
+  },
+  "devDependencies": { "@axe-core/playwright": "^4.10.0", "playwright": "1.66.1" }
+}

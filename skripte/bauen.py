@@ -8,6 +8,9 @@ INDUSTRIE = {"C1", "C2", "C3"}
 # Bei gesperrten Werten: Sind nur diese Branchen offen, sprechen wir von Industrie.
 INDUSTRIENAH = INDUSTRIE | {"A", "BDE"}
 
+# Letzter Tag des Quartals
+ENDE = {"03": "31", "06": "30", "09": "30", "12": "31"}
+
 
 class Fehler(Exception):
     pass
@@ -95,6 +98,16 @@ if __name__ == "__main__":
         aus = baue(*lade(ORDNER / "daten"), teilweise=a.teilweise)
     except Fehler as f:
         sys.exit(str(f))
-    ziel = ORDNER / "docs" / "daten" / "branchen.json"
+    daten = ORDNER / "docs" / "daten"
+    ziel = daten / "branchen.json"
+    if ziel.exists() and json.loads(ziel.read_text(encoding="utf-8"))["stand"] > aus["stand"]:
+        sys.exit("Der neue Stand ist älter als der veröffentlichte")
     ziel.write_text(json.dumps(aus, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # Stand und Abrufdatum der Hauptquellen mitführen
+    quellen = json.loads((daten / "quellen.json").read_text(encoding="utf-8"))
+    for q in quellen:
+        if q["rolle"] == "Hauptdaten":
+            q["stand"], q["abgerufen"] = aus["stand"] + "-" + ENDE[aus["stand"][5:]], aus["abgerufen"]
+    (daten / "quellen.json").write_text(
+        "[\n " + ",\n ".join(json.dumps(q, ensure_ascii=False) for q in quellen) + "\n]\n", encoding="utf-8")
     print(len(aus["kreise"]), "Kreise,", ziel.stat().st_size, "Bytes")

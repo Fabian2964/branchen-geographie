@@ -7,6 +7,7 @@ on:
     - cron: "17 3 12 * *"
 permissions:
   contents: write
+  actions: write
 concurrency: daten
 jobs:
   laden:
@@ -25,8 +26,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add daten
+          python skripte/bauen.py || true # bei Teildaten bleibt die letzte Fassung stehen
+          git add daten docs/daten
           git diff --cached --quiet && exit 0
           git commit -m "Daten: Regionalreporte der Bundesagentur"
           git pull --rebase origin main
           git push
+          gh workflow run pruefen.yml
+        env:
+          GH_TOKEN: ${{ github.token }}

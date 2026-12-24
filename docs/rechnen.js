@@ -109,7 +109,7 @@ export function stufen(werte) {
 }
 export const stufe = (wert, grenzen) => grenzen.filter(g => wert >= g).length;
 
-const prozent = n => `${n.toLocaleString("de-DE", { maximumFractionDigits: n < 10 ? 1 : 0 })} %`;
+const prozent = n => `${n.toLocaleString("de-DE", { maximumFractionDigits: n < 10 ? 1 : 0 })}\u00a0%`;
 
 // Überraschungsfakten. Nur Aussagen, die trotz gesperrter Werte sicher stimmen.
 export function fakten({ kreise, de, blaetter }) {
