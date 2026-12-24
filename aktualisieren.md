@@ -6,4 +6,4 @@
 
 **Bei Kreisreformen:** `daten/kreise.csv`, `daten/betriebe.csv`, `docs/daten/karte.json` und `orte.json` anpassen.
 
-**Veröffentlichen:** Erst wenn die Repository-Variable `VEROEFFENTLICHEN` auf `ja` steht, geht jede geprüfte Fassung online.
+**Veröffentlichen:** Jede Fassung auf `main`, die alle Prüfungen besteht, geht automatisch online.
