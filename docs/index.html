@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Welche Branche dominiert in Ihrem Kreis? Karte und Branchenprofil für alle Kreise in Deutschland.">
+<title>Branchen-Atlas: Wovon lebt Ihr Kreis?</title>
+<link rel="icon" href="symbol.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Wovon lebt Ihr Kreis?</h1>
+  <p>Autos, Kliniken oder Tourismus: So arbeitet Deutschland, Kreis für Kreis.</p>
+</header>
+<p id="beispiel" class="karte warnung" hidden>Testfassung mit erfundenen Zahlen.</p>
+<p id="warnung" class="karte warnung" role="status" hidden>Diese Daten sind älter als vorgesehen. Bitte nutzen Sie das Ergebnis nur als Anhaltspunkt.</p>
+<form id="form" autocomplete="off" novalidate>
+  <div class="suche" id="suche1">
+    <label for="ort">Ort, Postleitzahl oder Kreis</label>
+    <div class="feld">
+      <input id="ort" type="text" role="combobox" aria-expanded="false" aria-controls="treffer" aria-autocomplete="list" enterkeyhint="search" spellcheck="false" placeholder="z. B. 61348 oder Wolfsburg">
+      <button type="button" id="zufall">Zufall</button>
+    </div>
+    <ul id="treffer" class="treffer" role="listbox" aria-label="Vorschläge" hidden></ul>
+    <p id="suche-status" class="hinweis" role="status"></p>
+  </div>
+</form>
+
+<div class="spalten">
+<section class="kartenteil" aria-labelledby="karte-titel">
+  <div class="karte">
+    <h2 id="karte-titel">Die größte Branche je Kreis</h2>
+    <div class="segment" role="group" aria-label="Was die Karte zeigt">
+      <button type="button" data-sicht="g" aria-pressed="true">Größte</button>
+      <button type="button" data-sicht="t" aria-pressed="false">Typische</button>
+      <button type="button" data-sicht="b" aria-pressed="false">Eine Branche</button>
+    </div>
+    <p id="sicht-text" class="hinweis"></p>
+    <div id="wahl" hidden>
+      <label for="branche" class="unsichtbar">Branche</label>
+      <select id="branche"></select>
+    </div>
+    <div class="kartenrahmen">
+      <svg id="landkarte" aria-hidden="true"></svg>
+      <div id="tipp" class="tipp" aria-hidden="true" hidden></div>
+    </div>
+    <ul id="legende" class="legende"></ul>
+    <ul id="skala" class="skala" aria-label="Anteil an allen Jobs" hidden></ul>
+    <div id="spitze" hidden>
+      <h3 id="spitze-titel"></h3>
+      <ol id="spitzenliste" class="rang"></ol>
+    </div>
+  </div>
+</section>
+
+<div class="profil">
+<section aria-labelledby="gebiet">
+  <div class="karte haupt" aria-live="polite">
+    <h2 id="gebiet">Deutschland</h2>
+    <p class="gross" id="wert">–</p>
+    <p id="erklaerung" class="satz"></p>
+    <p id="typisch" class="hinweis"></p>
+    <div class="knoepfe" id="teilen-knoepfe" hidden>
+      <button type="button" id="teilen">Link teilen</button>
+      <button type="button" id="bild">Bild sichern</button>
+    </div>
+    <p id="teilen-status" class="hinweis" role="status"></p>
+  </div>
+</section>
+<section aria-labelledby="mix-titel">
+  <div class="karte">
+    <h2 id="mix-titel">Wo die Menschen arbeiten</h2>
+    <p class="hinweis" id="mix-hinweis"></p>
+    <ul id="mix" class="balken"></ul>
+    <button type="button" id="mehr" class="textknopf" aria-expanded="false">Alle Branchen zeigen</button>
+  </div>
+</section>
+<section aria-labelledby="zeit-titel">
+  <div class="karte">
+    <h2 id="zeit-titel">Jobs seit 2016</h2>
+    <p id="zeit-text"></p>
+    <figure><svg id="zeit" role="img" aria-labelledby="zeit-text"></svg><figcaption id="zeit-legende" class="hinweis"></figcaption></figure>
+    <div id="bewegung" class="zwei"></div>
+  </div>
+</section>
+<section aria-labelledby="betriebe-titel" id="betriebe">
+  <div class="karte">
+    <h2 id="betriebe-titel">Große oder kleine Betriebe?</h2>
+    <dl id="kennzahlen" class="kennzahlen"></dl>
+    <p id="betriebe-text" class="hinweis"></p>
+  </div>
+</section>
+</div>
+</div>
+
+<section aria-labelledby="vergleich-titel" class="karte" id="vergleich">
+  <h2 id="vergleich-titel">Zwei Kreise vergleichen</h2>
+  <p id="zwilling"></p>
+  <div class="suche" id="suche2">
+    <label for="ort2" id="ort2-text">Womit vergleichen?</label>
+    <div class="feld"><input id="ort2" type="text" role="combobox" aria-expanded="false" aria-controls="treffer2" aria-autocomplete="list" enterkeyhint="search" spellcheck="false" placeholder="Zweiter Ort oder Kreis"></div>
+    <ul id="treffer2" class="treffer" role="listbox" aria-label="Vorschläge für den Vergleich" hidden></ul>
+    <p id="suche2-status" class="hinweis" role="status"></p>
+  </div>
+  <div id="gegen" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="fakten-titel" class="breit">
+  <h2 id="fakten-titel">Hätten Sie’s gewusst?</h2>
+  <ul id="fakten" class="fakten"></ul>
+</section>
+
+<section aria-labelledby="quiz-titel" class="karte" id="quiz">
+  <h2 id="quiz-titel">Welcher Kreis ist das?</h2>
+  <p>Drei Branchen, die hier viel stärker sind als in Deutschland. Raten Sie.</p>
+  <ul id="quiz-mix" class="balken"></ul>
+  <div id="quiz-wahl" class="knoepfe"></div>
+  <p id="quiz-antwort" role="status"></p>
+  <button type="button" id="quiz-neu" class="textknopf" hidden>Nächste Runde</button>
+</section>
+
+<details class="methodik">
+  <summary>Methodik, Quellen und Grenzen</summary>
+  <p>Gezählt werden sozialversicherungspflichtig Beschäftigte an ihrem Arbeitsort, Stichtag <span id="stichtag"></span>. Beamte, Selbstständige und Minijobber fehlen. Orte mit vielen Behörden oder Höfen wirken deshalb kleiner, als sie sind.</p>
+  <p><strong>Größte Branche:</strong> die mit den meisten Beschäftigten unter 18 Branchen. <strong>Typische Branche:</strong> die mit dem größten Vorsprung vor dem Bundesschnitt, in Prozentpunkten. So fällt auf, was einen Kreis von anderen unterscheidet.</p>
+  <p><strong>Geheime Werte:</strong> Prägen wenige Firmen eine Branche, sperrt die Bundesagentur die Zahl. Wir schätzen sie nicht. Wo nur Industriebranchen betroffen sind, zeigen wir ihre Summe, darin kann auch Landwirtschaft oder Energie stecken. Die Autoindustrie allein ist je Kreis nicht ausgewiesen, sie steckt in „Metall, Autos, Maschinen“.</p>
+  <p><strong>Betriebe:</strong> Zahl und Beschäftigte der Niederlassungen gelten für 2025 und zählen Minijobs mit. Die Größenklassen stammen von 2024. Für Hanau und den Main-Kinzig-Kreis fehlen sie, weil Hanau seit 2026 kreisfrei ist.</p>
+  <p><strong>Kreis mit ähnlichem Mix:</strong> der Kreis, dessen Anteile über alle Branchen am wenigsten abweichen.</p>
+  <ul id="quellen"></ul>
+</details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
