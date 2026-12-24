@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { abstand, anteil, industrieRest, jederWievielte, rangliste, stufe, suche, wandel, wertVon, zwilling } from "../docs/rechnen.js";
+import { abstand, anteil, industrieRest, langfristig, jederWievielte, rangliste, stufe, suche, wandel, wertVon, zwilling } from "../docs/rechnen.js";
 import { zuAlt } from "../docs/aktuell.js";
 
 const blaetter = ["C2", "C3", "G"];
@@ -14,6 +14,9 @@ test("Anteil, Abstand und Wandel", () => {
   assert.equal(anteil(x, 0), null);
   assert.equal(abstand(a, 0, de), 20);
   assert.equal(wandel(110, 100).toFixed(4), "10.0000");
+});
+test("Verlauf beginnt beim ersten Jahr mit Daten", () => {
+  assert.deepEqual(langfristig({ m: [null, 50, 55] }, { m: [80, 100, 120] }), { start: 1, jahr: 2017, eigen: wandel(55, 50), bund: wandel(120, 100) });
 });
 test("Geheime Industrie zählt zusammen", () => {
   assert.equal(industrieRest(x, blaetter)[1], 60);

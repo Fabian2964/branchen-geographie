@@ -1,5 +1,5 @@
 import { standText, zuAlt } from "./aktuell.js";
-import { BRANCHEN, GRUPPEN, LAENDER, abstand, anteil, bewegung, fakten, industrieRest, jederWievielte, rangliste, stufe, stufen, suche, wandel, wertVon, zwilling } from "./rechnen.js";
+import { BRANCHEN, GRUPPEN, LAENDER, abstand, anteil, bewegung, fakten, industrieRest, jederWievielte, langfristig, rangliste, stufe, stufen, suche, wandel, wertVon, zwilling } from "./rechnen.js";
 
 const $ = id => document.getElementById(id);
 const element = (name, text = "", klasse = "") => Object.assign(document.createElement(name), { textContent: text, className: klasse });
@@ -145,9 +145,10 @@ function zeigeMix(k) {
 }
 
 function zeigeZeit(k) {
-  const jahre = k.m.map((_, i) => 2016 + i), ix = x => x.m.map(w => w / x.m[0] * 100), a = ix(k), b = ix(de);
-  const seit = wandel(k.m.at(-1), k.m[0]), bund = wandel(de.m.at(-1), de.m[0]), jahr = wandel(k.s, k.v);
-  $("zeit-text").textContent = `${ganz(k.s)} Beschäftigte, ${plus(seit, pz(Math.abs(seit)))} seit 2016` + (k === de ? ". " : ` (Deutschland ${plus(bund, pz(Math.abs(bund)))}). `) +
+  const { start, jahr: ab, eigen: seit, bund } = langfristig(k, de), menge = k.m.slice(start), jahr = wandel(k.s, k.v);
+  const jahre = menge.map((_, i) => ab + i), ix = x => x.m.slice(start).map(w => w / x.m[start] * 100), a = ix(k), b = ix(de);
+  $("zeit-titel").textContent = `Jobs seit ${ab}`;
+  $("zeit-text").textContent = `${ganz(k.s)} Beschäftigte, ${plus(seit, pz(Math.abs(seit)))} seit ${ab}` + (k === de ? ". " : ` (Deutschland ${plus(bund, pz(Math.abs(bund)))}). `) +
     `Im letzten Jahr: ${plus(jahr, pz(Math.abs(jahr)))}.`;
   const feld = $("zeit"), W = feld.clientWidth || 320, H = 170, l = 4, r = 44, o = 12, u = 24;
   const werte = k === de ? a : [...a, ...b], min = Math.min(100, ...werte) - 1, max = Math.max(100, ...werte) + 1;
@@ -160,13 +161,13 @@ function zeigeZeit(k) {
   if (Math.abs(ya - yb) < 15) { const m = (ya + yb) / 2, s = ya <= yb ? -1 : 1; ya = m + s * 8; yb = m - s * 8; }
   feld.replaceChildren(svg("line", { class: "null", x1: l, x2: W - r, y1: y(100), y2: y(100) }), lot,
     ...(k === de ? [] : [svg("path", { class: "l2", d: linie(b) }), ende(b.at(-1), yb)]), svg("path", { class: "l1", d: linie(a) }), ende(a.at(-1), k === de ? y(a.at(-1)) + 4 : ya),
-    svg("text", { x: l, y: H - 4 }, "2016"), svg("text", { x: x(jahre.length - 1), y: H - 4, "text-anchor": "end" }, String(jahre.at(-1))));
-  const grund = k === de ? "Stand jeweils Ende März, 2016 = 0" : `Blau: ${k.name}. Grau: Deutschland. Stand jeweils Ende März.`;
+    svg("text", { x: l, y: H - 4 }, String(ab)), svg("text", { x: x(jahre.length - 1), y: H - 4, "text-anchor": "end" }, String(jahre.at(-1))));
+  const grund = k === de ? "Stand jeweils Ende März" : `Blau: ${k.name}. Grau: Deutschland. Stand jeweils Ende März.`;
   $("zeit-legende").textContent = grund;
   feld.onpointermove = e => {
     const i = Math.max(0, Math.min(jahre.length - 1, Math.round(((e.clientX - feld.getBoundingClientRect().left) - l) / (W - l - r) * (jahre.length - 1))));
     lot.setAttribute("x1", x(i)); lot.setAttribute("x2", x(i));
-    $("zeit-legende").textContent = `März ${jahre[i]}: ${ganz(k.m[i])} Beschäftigte` + (i ? `, ${plus(a[i] - 100, pz(Math.abs(a[i] - 100)))} seit 2016` : "") + (k === de || !i ? "" : ` (Deutschland ${plus(b[i] - 100, pz(Math.abs(b[i] - 100)))})`);
+    $("zeit-legende").textContent = `März ${jahre[i]}: ${ganz(menge[i])} Beschäftigte` + (i ? `, ${plus(a[i] - 100, pz(Math.abs(a[i] - 100)))} seit ${ab}` : "") + (k === de || !i ? "" : ` (Deutschland ${plus(b[i] - 100, pz(Math.abs(b[i] - 100)))})`);
   };
   feld.onpointerleave = () => { lot.setAttribute("x1", -9); lot.setAttribute("x2", -9); $("zeit-legende").textContent = grund; };
 
@@ -230,7 +231,7 @@ function zeigeVergleich() {
   const max = Math.max(...zeilen.map(q => Math.max(q.x ?? 0, q.y ?? 0)));
   const groesster = unterschied(zeilen[0]) >= 0 ? zeilen[0] : null;
   const satz = groesster && element("p", `Der größte Unterschied: ${info(groesster.i).name} mit ${pz(groesster.x)} gegen ${pz(groesster.y)}.`);
-  const seit = k => { const w = wandel(k.m.at(-1), k.m[0]); return `${ganz(k.s)} Jobs, ${plus(w, pz(Math.abs(w)))} seit 2016`; };
+  const seit = k => { const { eigen: w, jahr } = langfristig(k, de); return `${ganz(k.s)} Jobs, ${plus(w, pz(Math.abs(w)))} seit ${jahr}`; };
   const mehr = knopf(alleVergleiche ? "Weniger zeigen" : "Alle Branchen vergleichen", () => { alleVergleiche = !alleVergleiche; zeigeVergleich(); $("gegen").querySelector(".textknopf").focus(); });
   mehr.className = "textknopf";
   mehr.setAttribute("aria-expanded", alleVergleiche);

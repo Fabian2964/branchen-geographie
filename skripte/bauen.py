@@ -53,7 +53,7 @@ def zeile(ags, name, r, de, betriebe):
     aus = {
         "id": ags, "name": name, "s": d["S"], "v": v["S"], "c": d.get("C"),
         "b": [d.get(b) for b in BLAETTER], "p": [v.get(b) for b in BLAETTER],
-        "m": [r["maerz"][str(j)] for j in range(2016, max(map(int, r["maerz"])) + 1)],
+        "m": [r["maerz"].get(str(j)) for j in range(2016, max(map(int, r["maerz"])) + 1)],
         "g": spitze(d, de, lambda a, b: a), "t": spitze(d, de, lambda a, b: a - b),
         "o": [[[BLAETTER.index(b) for b in f], n] for f, n in offen(d)],
     }

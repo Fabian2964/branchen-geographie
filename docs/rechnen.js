@@ -111,6 +111,12 @@ export const stufe = (wert, grenzen) => grenzen.filter(g => wert >= g).length;
 
 const prozent = n => `${n.toLocaleString("de-DE", { maximumFractionDigits: n < 10 ? 1 : 0 })}\u00a0%`;
 
+// Wandel der Jobs seit dem ersten Jahr mit Daten. Bremen und Bremerhaven beginnen erst 2018.
+export function langfristig(k, de) {
+  const start = k.m.findIndex(w => w !== null);
+  return { start, jahr: 2016 + start, eigen: wandel(k.m.at(-1), k.m[start]), bund: wandel(de.m.at(-1), de.m[start]) };
+}
+
 // Überraschungsfakten. Nur Aussagen, die trotz gesperrter Werte sicher stimmen.
 export function fakten({ kreise, de, blaetter }) {
   const aus = [], i = c => blaetter.indexOf(c);
@@ -133,7 +139,7 @@ export function fakten({ kreise, de, blaetter }) {
   top("A", "Hier wächst unser Essen");
   top("LM", "Hier wird beraten und geforscht");
   const seit = k => wandel(k.m.at(-1), k.m[0]);
-  const nach = [...kreise].sort((a, b) => seit(b) - seit(a));
+  const nach = kreise.filter(k => k.m[0] !== null).sort((a, b) => seit(b) - seit(a));
   const mal = (k, titel) => aus.push({ art: "seit", id: k.id, titel, zahl: `${seit(k) > 0 ? "+" : "−"}${prozent(Math.abs(seit(k)))}`,
     text: `Jobs seit 2016. Deutschland: ${seit(de) > 0 ? "+" : "−"}${prozent(Math.abs(seit(de)))}.` });
   mal(nach[0], "Der Jobmotor des Landes");
@@ -141,7 +147,7 @@ export function fakten({ kreise, de, blaetter }) {
   // Der durchschnittlichste Kreis
   const mitte = kreise.filter(k => k.b.every(w => w !== null)).map(k => ({ k, w: unterschied(k, de) })).sort((a, b) => a.w - b.w)[0];
   if (mitte) aus.push({ art: "mitte", id: mitte.k.id, titel: "Deutschland im Kleinen", zahl: prozent(100 - mitte.w),
-    text: "des Branchenmix stimmen mit dem Bundesschnitt überein. Kein Kreis ist typischer." });
+    text: "des Branchenmix stimmen mit dem Bundesschnitt überein. Kein anderer Kreis mit vollständigen Zahlen kommt näher heran." });
   return aus;
 }
 
