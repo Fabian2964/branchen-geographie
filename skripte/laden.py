@@ -117,8 +117,9 @@ def lies_deutschland(inhalt, quartal):
             "auto": {a: int(r[kopf[29]]) for (a, m), r in reihe.items() if m == "März" and int(a) >= 2016}}
 
 
-def hole(url, versuche=4):
+def hole(url, versuche=5):
     for v in range(versuche):
+        warte = PAUSE * 2 ** v
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": KENNUNG}), timeout=60) as a:
                 return a.read()
@@ -126,10 +127,13 @@ def hole(url, versuche=4):
             if f.code == 404:
                 return None
             fehler = f
+            if (f.headers.get("Retry-After") or "").isdigit():
+                warte = max(warte, min(int(f.headers["Retry-After"]), 900))
         except OSError as f:
             fehler = f
         if v < versuche - 1:
-            time.sleep(PAUSE * 2 ** v)
+            print("Neuer Versuch in", warte, "Sekunden:", fehler, flush=True)
+            time.sleep(warte)
     raise RuntimeError(f"Abruf gescheitert: {url}: {fehler}")
 
 
