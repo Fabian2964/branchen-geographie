@@ -1,5 +1,5 @@
 import { standText, zuAlt } from "./aktuell.js";
-import { BRANCHEN, GRUPPEN, LAENDER, abstand, anteil, bewegung, fakten, industrieRest, jederWievielte, langfristig, rangliste, stufe, stufen, suche, wandel, wertVon, zwilling } from "./rechnen.js";
+import { BRANCHEN, GRUPPEN, LAENDER, abstand, anteil, bewegung, fakten, geheimerWandel, jederWievielte, langfristig, rangliste, stufe, stufen, suche, wandel, wertVon, zwilling } from "./rechnen.js";
 
 const $ = id => document.getElementById(id);
 const element = (name, text = "", klasse = "") => Object.assign(document.createElement(name), { textContent: text, className: klasse });
@@ -175,6 +175,9 @@ function zeigeZeit(k) {
   const liste = (titel, z) => mit(element("div"), element("h3", titel), mit(element("ul"), ...z.map(({ i, plus: n }) =>
     mit(element("li"), element("span", info(i).name), element("strong", plus(n, ganz(Math.abs(n))))))));
   $("bewegung").replaceChildren(...[hoch.length ? liste("Neue Jobs in einem Jahr", hoch) : null, minus.length ? liste("Verlorene Jobs in einem Jahr", minus) : null].filter(Boolean));
+  const geheim = k === de ? null : geheimerWandel(k);
+  $("bewegung-geheim").hidden = !geheim || Math.abs(geheim) < 20;
+  $("bewegung-geheim").textContent = geheim ? `Dazu kommen Branchen mit geheimen Werten: zusammen ${plus(geheim, ganz(Math.abs(geheim)))} Jobs.` : "";
 }
 
 function zeigeBetriebe(k) {

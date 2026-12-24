@@ -117,6 +117,12 @@ export function langfristig(k, de) {
   return { start, jahr: 2016 + start, eigen: wandel(k.m.at(-1), k.m[start]), bund: wandel(de.m.at(-1), de.m[start]) };
 }
 
+// Veränderung aller Branchen ohne veröffentlichten Wert zusammen, null wenn nichts gesperrt ist
+export function geheimerWandel(k) {
+  const offen = k.b.map((w, i) => w === null || k.p[i] === null);
+  return offen.includes(true) ? k.s - k.v - k.b.reduce((s, w, i) => offen[i] ? s : s + w - k.p[i], 0) : null;
+}
+
 // Überraschungsfakten. Nur Aussagen, die trotz gesperrter Werte sicher stimmen.
 export function fakten({ kreise, de, blaetter }) {
   const aus = [], i = c => blaetter.indexOf(c);
@@ -127,7 +133,7 @@ export function fakten({ kreise, de, blaetter }) {
       text: `der Jobs. In Deutschland sind es ${prozent(de.b[i(code)] / de.s * 100)}.` });
   };
   top("C2", "Hochburg von Metall, Autos und Maschinen");
-  top("I", "Hier leben die meisten vom Tourismus");
+  top("I", "Am stärksten vom Tourismus geprägt");
   top("K", "Hauptstadt der Banken und Versicherungen");
   top("J", "Hier sitzt die IT");
   top("Q1", "Die Stadt der Kliniken");
