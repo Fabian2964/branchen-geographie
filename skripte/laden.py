@@ -13,7 +13,8 @@ KREISE = ORDNER / "daten" / "kreise.csv"
 ADRESSE = ("https://statistik.arbeitsagentur.de/Statistikdaten/Detail/{q}/iiia6/beschaeftigung-reg-bst-reg/"
            "bst-reg-{ags}-0-{q}-xlsx.xlsx?__blob=publicationFile")
 KENNUNG = "branchen-atlas/1.0"
-PAUSE = 30
+PAUSE = 60  # robots.txt verlangt 30, damit kamen aber nach rund 50 Abrufen Sperren (429)
+SPERRE = 900
 
 # Schlüssel in Spalte 1 der Tabelle 2.3 -> kurzer Name in unseren Daten
 ZEILEN = {
@@ -127,6 +128,8 @@ def hole(url, versuche=5):
             if f.code == 404:
                 return None
             fehler = f
+            if f.code == 429:
+                warte = SPERRE
             if (f.headers.get("Retry-After") or "").isdigit():
                 warte = max(warte, min(int(f.headers["Retry-After"]), 900))
         except OSError as f:

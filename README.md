@@ -21,7 +21,7 @@ Karte und Branchenprofil für alle 401 Kreise. Die Seite liegt in `docs/` und br
 
 ## Befehle
 ```
-python3 skripte/laden.py     # Kreise laden, 30 Sekunden Pause je Abruf (Vorgabe der robots.txt), gut 3 Stunden
+python3 skripte/laden.py     # Kreise laden, 60 Sekunden Pause je Abruf, rund 7 Stunden, macht nach Abbruch weiter
 python3 skripte/bauen.py     # docs/daten/branchen.json bauen und prüfen
 npm ci && npm test           # Daten und Rechnung
 npm run test:seite           # Bedienung und Barrierefreiheit, ECHT=1 für echte Daten

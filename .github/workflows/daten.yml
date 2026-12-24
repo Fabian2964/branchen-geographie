@@ -1,6 +1,6 @@
 name: Daten laden
 # Quartalszahlen erscheinen rund ein halbes Jahr nach dem Stichtag. Der Lauf dauert wegen der
-# 30-Sekunden-Vorgabe der Bundesagentur gut drei Stunden und macht nach einem Abbruch dort weiter.
+# Pausen für die Bundesagentur rund sieben Stunden und macht nach einem Abbruch dort weiter.
 on:
   workflow_dispatch:
   schedule:
